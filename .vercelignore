@@ -1,0 +1,5 @@
+.git/
+.kilocode/
+node_modules/
+server.js
+*.log
