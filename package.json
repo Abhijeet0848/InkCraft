@@ -1,0 +1,9 @@
+{
+  "name": "handwritten-color-notes",
+  "version": "1.0.0",
+  "description": "Web-based handwritten color notes maker that preserves pasted content verbatim and exports multi-page PDF notes.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

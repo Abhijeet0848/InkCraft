@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InkCraft — Handwritten Color Notes PDF Maker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amita:wght@400;700&family=Bad+Script&family=Caveat:wght@400;600;700&family=Dekko&family=Edu+NSW+ACT+Foundation:wght@400;600;700&family=Handlee&family=Inter:wght@400;500;600;700&family=Kalam:wght@400;700&family=Marck+Script&family=Patrick+Hand&family=Playpen+Sans:wght@400;600;700&family=Shantell+Sans:wght@400;600;700&family=Tillana:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">✒️</div>
+      <div>
+        <h1>InkCraft Notes</h1>
+      </div>
+    </div>
+
+    <div class="status-cluster">
+      <span id="verbatimBadge" class="verbatim-badge verified">100% Verbatim</span>
+      <span id="statsText" class="stats-text">0 words · 1 page</span>
+    </div>
+
+    <div class="header-actions">
+      <button id="btnPrintPdf" class="btn btn-secondary" title="Open browser print dialog for vector PDF">
+        🖨️ Print
+      </button>
+      <button id="btnDownloadPdf" class="btn btn-primary" title="Generate and download multi-page PDF file">
+        📄 Generate PDF
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Clean 3-Tab Studio -->
+    <aside class="sidebar no-print">
+      <nav class="sidebar-tabs" aria-label="Workspace steps">
+        <button type="button" class="sidebar-tab active" data-side-tab="paste">1. Paste</button>
+        <button type="button" class="sidebar-tab" data-side-tab="style">2. Style</button>
+        <button type="button" class="sidebar-tab" data-side-tab="media">3. Media</button>
+      </nav>
+
+      <div class="sidebar-scroll">
+        <!-- TAB 1: PASTE -->
+        <section id="sideTabPaste" class="panel paste-panel tab-pane">
+          <div class="panel-header">
+            <h2>Paste Content</h2>
+            <div class="mini-actions">
+              <button id="btnPasteClipboard" class="chip-btn" title="Paste directly from clipboard">📋 Paste</button>
+              <label class="chip-btn file-label" title="Import .txt or .md file">
+                📂 File
+                <input id="fileInput" type="file" accept=".txt,.md,.text" hidden />
+              </label>
+              <button id="btnClearText" class="chip-btn danger" title="Clear pasted text">Clear</button>
+            </div>
+          </div>
+
+          <textarea
+            id="noteInput"
+            spellcheck="false"
+            placeholder="Paste your notes, formulas, or study material here...&#10;&#10;Every word and symbol stays 100% unchanged — styled automatically into colorful handwritten PDF notes."
+          ></textarea>
+
+          <div class="brush-bar">
+            <span class="brush-label">Highlight selection:</span>
+            <div class="brush-buttons">
+              <button class="hl-btn hl-yellow" data-hl-brush="yellow" title="Yellow highlighter">Yellow</button>
+              <button class="hl-btn hl-pink" data-hl-brush="pink" title="Pink highlighter">Pink</button>
+              <button class="hl-btn hl-mint" data-hl-brush="mint" title="Mint highlighter">Mint</button>
+              <button class="hl-btn hl-blue" data-hl-brush="blue" title="Blue highlighter">Blue</button>
+              <button class="hl-btn hl-clear" data-hl-brush="none" title="Remove highlight from selection">Erase</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: STYLE -->
+        <section id="sideTabStyle" class="panel controls-panel tab-pane hidden">
+          <div class="myfont-banner">
+            <div class="myfont-banner-text">
+              <strong>✍️ Your Handwriting (Photo)</strong>
+              <span id="myFontStatusText">0 / 62 chars (0–9, A–Z, a–z)</span>
+            </div>
+            <button id="btnOpenMyFontModal" type="button" class="btn btn-secondary btn-sm">
+              📷 Upload Photo
+            </button>
+          </div>
+
+          <div class="control-grid" style="margin-top:12px;">
+            <label class="field">
+              <span>Handwriting Font</span>
+              <select id="fontSelect"></select>
+            </label>
+
+            <label class="field">
+              <span>Paper Style</span>
+              <select id="paperSelect"></select>
+            </label>
+
+            <label class="field">
+              <span>Color Pen Theme</span>
+              <select id="paletteSelect"></select>
+            </label>
+
+            <label class="field">
+              <span>Page Size</span>
+              <select id="pageSizeSelect"></select>
+            </label>
+          </div>
+
+          <div class="indian-presets">
+            <span class="section-mini-title">🇮🇳 Quick Indian Styles</span>
+            <div id="indianFontPills" class="indian-font-pills"></div>
+          </div>
+
+          <div class="sliders-group two-col">
+            <label class="slider-field">
+              <div class="slider-head">
+                <span>Font Size</span>
+                <strong id="fontSizeVal">17px</strong>
+              </div>
+              <input id="fontSizeInput" type="range" min="14" max="28" step="1" />
+            </label>
+
+            <label class="slider-field">
+              <div class="slider-head">
+                <span>Line Spacing</span>
+                <strong id="lineSpacingVal">32px</strong>
+              </div>
+              <input id="lineSpacingInput" type="range" min="24" max="44" step="1" />
+            </label>
+          </div>
+
+          <div id="headerFields" class="header-fields">
+            <label class="field">
+              <span>Notebook Title</span>
+              <input id="noteTitleInput" type="text" placeholder="Study Notes" />
+            </label>
+            <label class="field">
+              <span>Date</span>
+              <input id="noteDateInput" type="text" placeholder="Date" />
+            </label>
+          </div>
+
+          <details class="more-options">
+            <summary>⚙️ More Options (Custom Colors, Diagrams &amp; Page Setup)</summary>
+            <div class="more-options-body">
+              <div class="ink-pickers" style="margin-top:0;padding-top:0;border-top:none;">
+                <span class="section-mini-title">Custom Pen Ink Colors</span>
+                <div class="picker-row">
+                  <label class="color-chip" title="Body text ink">
+                    <input id="colorBody" type="color" />
+                    <span>Body</span>
+                  </label>
+                  <label class="color-chip" title="Heading ink">
+                    <input id="colorHeading" type="color" />
+                    <span>Heading</span>
+                  </label>
+                  <label class="color-chip" title="Subheading / Callout ink">
+                    <input id="colorSubheading" type="color" />
+                    <span>Subhead</span>
+                  </label>
+                  <label class="color-chip" title="Key label / Accent ink">
+                    <input id="colorAccent" type="color" />
+                    <span>Label</span>
+                  </label>
+                  <label class="color-chip" title="Bullets & Numbers ink">
+                    <input id="colorMarker" type="color" />
+                    <span>Bullets</span>
+                  </label>
+                </div>
+              </div>
+
+              <label class="slider-field" style="margin-top:10px;">
+                <div class="slider-head">
+                  <span>Ink Darkness</span>
+                  <strong id="inkOpacityVal">94%</strong>
+                </div>
+                <input id="inkOpacityInput" type="range" min="70" max="100" step="1" />
+              </label>
+
+              <div class="toggles-grid">
+                <label class="toggle-item">
+                  <input id="smartColorizeToggle" type="checkbox" />
+                  <span>Auto-Color Headings</span>
+                </label>
+                <label class="toggle-item">
+                  <input id="autoDiagramsToggle" type="checkbox" />
+                  <span>Flow Diagrams</span>
+                </label>
+                <label class="toggle-item">
+                  <input id="sectionMindMapsToggle" type="checkbox" />
+                  <span>Unit Mind-Maps</span>
+                </label>
+                <label class="toggle-item">
+                  <input id="naturalTiltToggle" type="checkbox" />
+                  <span>Natural Hand Tilt</span>
+                </label>
+                <label class="toggle-item">
+                  <input id="spiralHolesToggle" type="checkbox" />
+                  <span>Punch Holes</span>
+                </label>
+                <label class="toggle-item">
+                  <input id="pageNumbersToggle" type="checkbox" />
+                  <span>Page Numbers</span>
+                </label>
+                <label class="toggle-item">
+                  <input id="showHeaderToggle" type="checkbox" />
+                  <span>Title &amp; Date Strip</span>
+                </label>
+              </div>
+
+              <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+                <button id="btnResetOverrides" class="chip-btn" title="Clear manual line overrides & highlights">
+                  ↺ Reset Line Marks
+                </button>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- TAB 3: MEDIA -->
+        <section id="sideTabMedia" class="panel media-panel tab-pane hidden">
+          <div class="panel-header">
+            <h2>Pictures &amp; Diagrams</h2>
+          </div>
+          <p class="myfont-tip">
+            Insert screenshots, book diagrams, or draw your own sketches directly onto your notebook pages.
+          </p>
+          <div class="media-actions-row">
+            <button id="btnOpenPictureModal" type="button" class="btn btn-secondary btn-sm">
+              📷 Add Picture
+            </button>
+            <button id="btnOpenDiagramModal" type="button" class="btn btn-secondary btn-sm">
+              ✏️ Draw / Build Diagram
+            </button>
+          </div>
+          <div id="attachmentList" class="attachment-list"></div>
+        </section>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="btnSidebarGeneratePdf" type="button" class="btn btn-primary btn-full">
+          📄 Generate Handwritten PDF
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Column: Live Multi-Page Preview -->
+    <section class="preview-pane">
+      <div class="preview-toolbar no-print">
+        <span class="preview-hint">
+          💡 Click any line on the sheet below to switch its pen color, make it a heading, or highlight it
+        </span>
+        <div class="zoom-controls">
+          <button class="zoom-btn active" data-zoom="fit">Fit</button>
+          <button class="zoom-btn" data-zoom="0.75">75%</button>
+          <button class="zoom-btn" data-zoom="1">100%</button>
+          <button class="zoom-btn" data-zoom="1.2">120%</button>
+        </div>
+      </div>
+
+      <div id="previewViewport" class="preview-viewport">
+        <div id="previewScaleSpacer" class="preview-scale-spacer">
+          <div id="previewPages" class="preview-pages"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Line Style Popover -->
+  <div id="linePopover" class="line-popover hidden no-print" role="dialog" aria-label="Line style options">
+    <div class="popover-title">Line Style (Content stays unchanged)</div>
+    <div class="popover-grid">
+      <button data-override="auto">✨ Auto</button>
+      <button data-override="heading">🖍️ Heading</button>
+      <button data-override="subheading">〰️ Subhead</button>
+      <button data-override="body">🖊️ Body Ink</button>
+      <button data-override="callout-box">📦 Callout Box</button>
+      <button data-override="highlight-yellow">🟨 Yellow HL</button>
+      <button data-override="highlight-pink">🩷 Pink HL</button>
+      <button data-override="highlight-mint">🟩 Mint HL</button>
+      <button data-override="highlight-blue">🟦 Blue HL</button>
+      <button data-override="ink-red">🔴 Red Pen</button>
+      <button data-override="ink-green">🟢 Green Pen</button>
+      <button data-override="ink-purple">🟣 Purple Pen</button>
+    </div>
+    <div class="popover-insert-row">
+      <button type="button" id="btnPopoverPicture">📷 Picture Here</button>
+      <button type="button" id="btnPopoverDiagram">✏️ Diagram Here</button>
+    </div>
+  </div>
+
+  <!-- Picture & Diagram Studio Modal -->
+  <div id="mediaModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-label="Add Picture or Diagram">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Add Picture or Custom Diagram</h3>
+        <button id="btnCloseMediaModal" type="button" class="chip-btn">✕ Close</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button type="button" class="modal-tab active" data-media-tab="picture">📷 Upload / Paste Picture</button>
+        <button type="button" class="modal-tab" data-media-tab="sketch">✏️ Freehand Sketch Pad</button>
+        <button type="button" class="modal-tab" data-media-tab="builder">🔗 Flow / Mind-Map Builder</button>
+      </div>
+
+      <div class="modal-common-row">
+        <label class="field">
+          <span>Place in Notes</span>
+          <select id="mediaPlacementSelect"></select>
+        </label>
+        <label class="field" id="mediaSizeField">
+          <span>Size on Sheet</span>
+          <select id="mediaSizeSelect">
+            <option value="small">Small (Compact)</option>
+            <option value="medium" selected>Medium (Balanced)</option>
+            <option value="large">Large (Full Width)</option>
+          </select>
+        </label>
+        <label class="field" id="mediaCaptionField">
+          <span>Caption (Optional)</span>
+          <input id="mediaCaptionInput" type="text" placeholder="e.g. Fig 1: Architecture Diagram" />
+        </label>
+      </div>
+
+      <!-- Tab 1: Upload / Paste Picture -->
+      <div id="tabPicture" class="modal-tab-body">
+        <div class="upload-dropzone" id="imageDropzone">
+          <p>Drop an image here, paste with <strong>Ctrl+V</strong>, or choose a file:</p>
+          <div class="upload-btns">
+            <label class="btn btn-secondary btn-sm">
+              📂 Choose Image File
+              <input id="imageFileInput" type="file" accept="image/*" hidden />
+            </label>
+            <button id="btnPasteImageClip" type="button" class="btn btn-secondary btn-sm">📋 Paste Image</button>
+          </div>
+          <img id="uploadPreviewImg" class="upload-preview-img hidden" alt="Selected preview" />
+        </div>
+        <label class="toggle-item" style="margin-top:10px;">
+          <input id="blendPaperToggle" type="checkbox" checked />
+          <span>Blend white background onto notebook paper (great for book/whiteboard diagrams)</span>
+        </label>
+        <div class="modal-footer">
+          <button id="btnInsertPicture" type="button" class="btn btn-primary" disabled>Insert Picture into Notes</button>
+        </div>
+      </div>
+
+      <!-- Tab 2: Freehand Sketch Pad -->
+      <div id="tabSketch" class="modal-tab-body hidden">
+        <div class="sketch-toolbar">
+          <div class="sketch-colors">
+            <button type="button" class="pen-dot active" data-pen-color="#153b8a" style="background:#153b8a" title="Blue Pen"></button>
+            <button type="button" class="pen-dot" data-pen-color="#b91c1c" style="background:#b91c1c" title="Red Pen"></button>
+            <button type="button" class="pen-dot" data-pen-color="#15803d" style="background:#15803d" title="Green Pen"></button>
+            <button type="button" class="pen-dot" data-pen-color="#111827" style="background:#111827" title="Black Pen"></button>
+            <button type="button" class="pen-dot" data-pen-color="rgba(253, 224, 71, 0.55)" data-pen-size="16" style="background:#fde047" title="Yellow Highlighter"></button>
+            <button type="button" class="pen-dot eraser" data-pen-color="#ffffff" data-pen-size="18" title="Eraser">🧽</button>
+          </div>
+          <label class="sketch-size-wrap">
+            <span>Pen Width</span>
+            <input id="sketchWidthInput" type="range" min="1" max="10" value="3" />
+          </label>
+          <div class="mini-actions">
+            <button id="btnSketchUndo" type="button" class="chip-btn">↩ Undo</button>
+            <button id="btnSketchClear" type="button" class="chip-btn danger">Clear</button>
+          </div>
+        </div>
+        <canvas id="sketchCanvas" width="660" height="270" class="sketch-canvas"></canvas>
+        <div class="modal-footer">
+          <button id="btnInsertSketch" type="button" class="btn btn-primary">Insert Drawing into Notes</button>
+        </div>
+      </div>
+
+      <!-- Tab 3: Flow / Mind-Map Builder -->
+      <div id="tabBuilder" class="modal-tab-body hidden">
+        <div class="builder-grid">
+          <label class="field">
+            <span>Diagram Type</span>
+            <select id="builderTypeSelect">
+              <option value="flow">Flowchart (Step 1 → Step 2 → Step 3)</option>
+              <option value="hierarchy">Hierarchy Ladder (A &lt; B &lt; C)</option>
+              <option value="mindmap">Mind-Map (Central Hub + Branches)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Diagram Title / Hub Label</span>
+            <input id="builderTitleInput" type="text" placeholder="e.g. TCP 3-Way Handshake" value="My Connection Diagram" />
+          </label>
+        </div>
+        <label class="field" style="margin-top:8px;">
+          <span>Steps or Branches (separate with comma or new line)</span>
+          <textarea id="builderNodesInput" rows="3" placeholder="SYN, SYN-ACK, ACK">Step 1: Input, Step 2: Process, Step 3: Output</textarea>
+        </label>
+        <div class="builder-preview-wrap">
+          <canvas id="builderPreviewCanvas" width="640" height="160"></canvas>
+        </div>
+        <div class="modal-footer">
+          <button id="btnInsertBuilderDiagram" type="button" class="btn btn-primary">Insert Diagram into Notes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Handwriting Photo Studio Modal -->
+  <div id="myFontModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-label="My Handwriting Photo Studio">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <h3>✍️ Feed Your Handwriting (0–9, A–Z, a–z from Photo)</h3>
+        <button id="btnCloseMyFontModal" type="button" class="chip-btn">✕ Close</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button type="button" class="modal-tab active" data-myfont-tab="plain">📷 Plain Paper Photo (No Printer)</button>
+        <button type="button" class="modal-tab" data-myfont-tab="template">📄 Template Sheet Photo (Best Accuracy)</button>
+        <button type="button" class="modal-tab" data-myfont-tab="drawchar">✏️ Draw / Fix Single Character</button>
+      </div>
+
+      <!-- Tab A: Plain Paper Photo -->
+      <div id="myFontTabPlain" class="modal-tab-body">
+        <p class="myfont-tip">
+          Write your letters/numbers clearly on plain white paper with a dark pen (leave small gaps between characters), take a photo, and upload it below.
+        </p>
+
+        <div class="myfont-controls-row">
+          <label class="btn btn-secondary btn-sm">
+            📷 Upload Handwriting Photo
+            <input id="plainPhotoInput" type="file" accept="image/*" hidden />
+          </label>
+          <label class="slider-field inline-slider">
+            <div class="slider-head">
+              <span>Ink Sensitivity</span>
+              <strong id="plainSensVal">28</strong>
+            </div>
+            <input id="plainSensInput" type="range" min="10" max="65" value="28" />
+          </label>
+          <label class="toggle-item">
+            <input id="plainSuppressBlueToggle" type="checkbox" checked />
+            <span>Ignore light blue paper lines</span>
+          </label>
+        </div>
+
+        <div class="field" style="margin-top:8px;">
+          <div class="order-presets">
+            <span>Order written in your photo:</span>
+            <button type="button" class="chip-btn" data-order="0123456789">0–9 only</button>
+            <button type="button" class="chip-btn" data-order="ABCDEFGHIJKLMNOPQRSTUVWXYZ">A–Z only</button>
+            <button type="button" class="chip-btn" data-order="abcdefghijklmnopqrstuvwxyz">a–z only</button>
+            <button type="button" class="chip-btn" data-order="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789">A–Z, a–z, 0–9</button>
+            <button type="button" class="chip-btn" data-order="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz">0–9, A–Z, a–z</button>
+          </div>
+          <input
+            id="plainOrderInput"
+            type="text"
+            value="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+            placeholder="Type characters in the exact left-to-right, top-to-bottom order from your photo"
+          />
+        </div>
+
+        <div id="plainPreviewWrap" class="photo-canvas-wrap hidden">
+          <canvas id="plainPreviewCanvas"></canvas>
+          <div class="photo-detect-bar">
+            <span id="plainDetectStatus">0 boxes detected</span>
+            <button id="btnExtractPlain" type="button" class="btn btn-primary btn-sm">
+              ✨ Extract Characters from Photo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab B: Template Sheet Photo -->
+      <div id="myFontTabTemplate" class="modal-tab-body hidden">
+        <div class="template-top-bar">
+          <p class="myfont-tip" style="margin:0;">
+            Download &amp; print the A4 grid, fill the boxes with a dark pen, take a photo showing all 4 black corner squares, then drag the 4 handles onto the 4 squares.
+          </p>
+          <button id="btnDownloadTemplate" type="button" class="btn btn-secondary btn-sm">
+            ⬇️ Download A4 Template
+          </button>
+        </div>
+
+        <div class="myfont-controls-row" style="margin-top:10px;">
+          <label class="btn btn-secondary btn-sm">
+            📷 Upload Filled Template Photo
+            <input id="templatePhotoInput" type="file" accept="image/*" hidden />
+          </label>
+          <label class="slider-field inline-slider">
+            <div class="slider-head">
+              <span>Ink Sensitivity</span>
+              <strong id="templateSensVal">28</strong>
+            </div>
+            <input id="templateSensInput" type="range" min="10" max="65" value="28" />
+          </label>
+          <button id="btnExtractTemplate" type="button" class="btn btn-primary btn-sm" disabled>
+            ✨ Extract All 62 Characters
+          </button>
+        </div>
+
+        <div id="templatePreviewWrap" class="photo-canvas-wrap hidden">
+          <canvas id="templateAlignCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Tab C: Single Char Draw / Touch-Up -->
+      <div id="myFontTabDraw" class="modal-tab-body hidden">
+        <div class="draw-char-bar">
+          <label class="field" style="min-width:140px;">
+            <span>Character to Draw / Fix</span>
+            <select id="singleCharSelect"></select>
+          </label>
+          <label class="slider-field inline-slider">
+            <div class="slider-head">
+              <span>Pen Thickness</span>
+              <strong id="singleCharWidthVal">7px</strong>
+            </div>
+            <input id="singleCharWidthInput" type="range" min="3" max="14" value="7" />
+          </label>
+          <button id="btnClearSingleChar" type="button" class="chip-btn danger">Clear Box</button>
+          <button id="btnSaveSingleChar" type="button" class="btn btn-primary btn-sm">
+            💾 Save Character
+          </button>
+        </div>
+        <div class="single-char-pad-wrap">
+          <canvas id="singleCharCanvas" width="220" height="220" class="single-char-canvas"></canvas>
+          <div class="single-char-hint">
+            Write inside the box keeping the bottom of letters on the dashed blue baseline (tails of g, j, p, q, y go below it).
+          </div>
+        </div>
+      </div>
+
+      <!-- Extracted Glyph Review Grid -->
+      <div class="glyph-review-section">
+        <div class="glyph-review-head">
+          <strong>Captured Handwriting Characters (<span id="glyphCapturedCount">0</span>/62) — Click any tile to draw/fix it</strong>
+          <div class="mini-actions">
+            <button id="btnExportMyFont" type="button" class="chip-btn">💾 Save .json</button>
+            <label class="chip-btn file-label">
+              📂 Load .json
+              <input id="importMyFontInput" type="file" accept=".json" hidden />
+            </label>
+            <button id="btnClearMyFont" type="button" class="chip-btn danger">Clear All</button>
+          </div>
+        </div>
+        <div id="glyphReviewGrid" class="glyph-review-grid"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnApplyMyFont" type="button" class="btn btn-primary">
+          ✅ Use My Handwriting in Notes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
